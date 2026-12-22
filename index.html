@@ -6,258 +6,335 @@
 <title>Working through a behavioral concern</title>
 <style>
 :root{
-  --ink:#1A1A18;
-  --ink-2:#55554F;
-  --ink-3:#8A8A82;
-  --paper:#FBFBF8;
-  --rule:#1A1A18;
-  --hair:#D5D5CC;
-  --interp:#6E2C4E;
-  --interp-bg:#F6EFF3;
-  --evid:#1C4F4A;
-  --evid-bg:#EDF3F2;
+  --bg:#f2f4f3; --surface:#ffffff; --raised:#fbfcfb;
+  --ink:#13201d; --ink-2:#4a5955; --ink-3:#5f6c68;
+  --line:#dde4e1; --line-2:#c9d3cf;
+  --accent:#145249; --accent-2:#0d3a34; --accent-bg:#e6f0ee; --accent-mid:#9cc2bb;
+  --interp:#8a5e1f; --interp-bg:#f7efe2;
+  --evid:#145249; --evid-bg:#e6f0ee;
+  --flag:#963a2e; --flag-bg:#fbefec;
+  --serif:"Times New Roman", Times, "Liberation Serif", serif;
+  --r-sm:8px; --r:12px; --r-lg:18px;
+  --sh-1:0 1px 2px rgba(15,28,25,.06),0 1px 1px rgba(15,28,25,.04);
+  --sh-2:0 1px 2px rgba(15,28,25,.05),0 10px 28px -8px rgba(15,28,25,.14);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{
-  background:var(--paper);color:var(--ink);
-  font-family:Arial,Helvetica,sans-serif;
-  font-size:16px;line-height:1.6;
-  -webkit-font-smoothing:antialiased;
-  -webkit-text-size-adjust:100%;
-  overflow-x:hidden;
-}
-.wrap{max-width:660px;margin:0 auto;padding:0 28px 90px}
+body{background:var(--bg);color:var(--ink);font-family:var(--serif);
+  font-size:17.5px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;overflow-x:hidden}
 
-/* running head */
-.runhead{
-  display:flex;justify-content:space-between;align-items:baseline;gap:16px;
-  padding:20px 0 10px;margin-bottom:30px;border-bottom:1px solid var(--rule);
-  font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:500;
-  letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
-}
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);
+  backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:1px solid var(--line)}
+.tb-inner{max-width:1200px;margin:0 auto;
+  padding:12px max(20px,env(safe-area-inset-left,0px)) 12px max(20px,env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);margin-right:auto;
+  background:none;border:none;font-family:var(--serif);padding:0;text-align:left}
+.brand svg{width:34px;height:34px;flex:none}
+.brand .bt{font-size:16.5px;font-weight:700;line-height:1.15;letter-spacing:-.005em}
+.brand .bs{display:block;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:400;margin-top:2px}
+.tb-stage{font-size:13.5px;color:var(--ink-3);min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
 
-/* section number */
-.eyebrow{
-  font-family:Arial,Helvetica,sans-serif;font-weight:600;
-  font-size:11px;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--ink-2);margin-bottom:14px;
-}
-h1{font-family:Arial,Helvetica,sans-serif;font-weight:600;font-size:clamp(25px,4.2vw,32px);line-height:1.26;margin:0 0 14px;letter-spacing:-.004em}
-h2{font-family:Arial,Helvetica,sans-serif;font-weight:600;font-size:clamp(21px,3.6vw,26px);line-height:1.3;margin:0 0 12px;letter-spacing:-.003em}
-.lede{color:var(--ink-2);margin:0 0 28px;font-size:16px;font-weight:300}
+/* ---------- shell ---------- */
+.shell{max-width:1200px;margin:0 auto;
+  padding:32px max(20px,env(safe-area-inset-left,0px)) 64px max(20px,env(safe-area-inset-right,0px));
+  display:grid;grid-template-columns:232px minmax(0,1fr);gap:36px;align-items:start}
+.content{min-width:0;overflow-wrap:break-word}
 
-.note{
-  font-size:15px;line-height:1.58;color:var(--ink-2);
-  border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
-  padding:14px 0;margin:26px 0;
-}
-.note strong{color:var(--ink);font-weight:600}
+/* ---------- rail ---------- */
+.rail{position:sticky;top:96px;min-width:0}
+.rail .k{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 12px 4px}
+.tracker{display:flex;flex-direction:column;gap:2px;position:relative}
+.tracker::before{content:"";position:absolute;left:21px;top:22px;bottom:22px;
+  width:2px;background:var(--line)}
+.tracker .trk{position:relative;display:flex;align-items:center;gap:14px;width:100%;
+  text-align:left;border-radius:var(--r);padding:8px 10px 8px 4px;color:var(--ink-2);
+  font-family:var(--serif);font-size:inherit;background:none;border:none;cursor:pointer;
+  transition:background .15s}
+.tracker .trk:hover:not(.locked){background:rgba(20,82,73,.06)}
+.tracker .trk.locked{cursor:default;opacity:.55}
+.tracker .trk.locked:hover .dot{border-color:var(--line-2);color:var(--ink-3)}
+.tracker .trk:hover .dot{border-color:var(--accent);color:var(--accent)}
+.tracker .trk.on:hover .dot{color:#fff}
+.tracker .dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  font-size:17px;font-weight:700;background:var(--surface);border:2px solid var(--line-2);
+  color:var(--ink-3);flex:none;z-index:1;transition:all .2s}
+.tracker .tx{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.tracker .tn{font-size:15px}
+.tracker .ts{font-size:12.5px;color:var(--ink-3);margin-top:3px;
+  overflow:hidden;text-overflow:ellipsis}
+.tracker .trk.done .dot{border-color:var(--accent);color:var(--accent)}
+.tracker .trk.done .tn{color:var(--ink-2)}
+.tracker .trk.on{background:var(--surface);box-shadow:var(--sh-1)}
+.tracker .trk.on .dot{background:var(--accent);border-color:var(--accent);color:#fff;
+  box-shadow:0 0 0 4px var(--accent-bg)}
+.tracker .trk.on .tn{color:var(--ink);font-weight:700}
+.prog{margin:18px 0 0 4px;font-size:14px;color:var(--ink-3)}
+.pstage{display:none}
+.bar{height:4px;background:var(--line);border-radius:4px;margin:8px 0 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+
+/* ---------- card ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--sh-2);padding:40px 44px}
+
+.eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:14px}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.06;margin:0 0 16px;font-weight:700;
+  letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.12;margin:0 0 10px;font-weight:700;
+  letter-spacing:-.005em;text-wrap:balance}
+.lede{color:var(--ink-2);margin:0 0 28px;font-size:18px;max-width:62ch}
+.goal{color:var(--ink-2);margin:0 0 26px;font-size:18px;max-width:62ch;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+
+.note{background:var(--raised);border:1px solid var(--line);color:var(--ink-2);
+  border-radius:var(--r);padding:14px 18px;margin:18px 0;font-size:16px;line-height:1.5}
+.note strong{color:var(--ink)}
 .note ul{margin:8px 0 0;padding-left:20px}
 
+/* ---------- fields ---------- */
 .field{margin-bottom:26px}
-.label{
-  display:block;font-family:Arial,Helvetica,sans-serif;font-weight:600;
-  font-size:11px;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--ink-2);margin-bottom:11px;
-}
-.hint{font-size:14px;color:var(--ink-3);margin:-5px 0 11px;font-weight:300}
+.label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-2);font-weight:700;margin-bottom:10px}
+.hint{font-size:14.5px;color:var(--ink-3);margin:-4px 0 11px}
 
-select,input[type=text],textarea{
-  width:100%;padding:12px 12px;font-family:inherit;font-size:16px;
-  color:var(--ink);background:#fff;
-  border:1px solid var(--hair);border-radius:0;
-}
-textarea{resize:vertical;min-height:70px;line-height:1.5}
-select:focus,input:focus,textarea:focus,button:focus-visible,.chip:focus-visible{
-  outline:2px solid var(--ink);outline-offset:1px;
-}
+select,input[type=text],textarea{width:100%;padding:0 12px;height:44px;min-height:44px;
+  font-family:var(--serif);font-size:16.5px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);transition:border-color .15s}
+textarea{resize:vertical;min-height:88px;height:auto;padding:12px;line-height:1.5}
+.row>*{flex:1 1 auto}
+select{appearance:none;-webkit-appearance:none;padding-right:38px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237f8c88' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
+select:hover,input[type=text]:hover,textarea:hover{border-color:var(--accent-mid)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1;min-width:150px}
 
-/* selectable items: checklist, not pills */
-.chips{display:flex;flex-direction:column;border-top:1px solid var(--hair)}
-.chip{
-  font-family:inherit;font-size:15.5px;text-align:left;
-  padding:13px 4px 13px 32px;min-height:46px;cursor:pointer;position:relative;
+/* ---------- selectable rows ---------- */
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{font-family:var(--serif);font-size:16.5px;line-height:1.35;text-align:left;
+  padding:11px 16px 11px 44px;min-height:46px;cursor:pointer;position:relative;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
-  background:none;color:var(--ink);border:none;
-  border-bottom:1px solid var(--hair);border-radius:0;line-height:1.45;
-}
-.chip::before{
-  content:'';position:absolute;left:2px;top:50%;transform:translateY(-50%);
-  width:14px;height:14px;border:1px solid var(--ink-3);background:#fff;
-}
-.chip[aria-pressed=true]::before{background:var(--ink);border-color:var(--ink)}
-.chip:hover{background:#F2F2ED}
-.chips.interp .chip[aria-pressed=true]{color:var(--interp)}
-.chips.interp .chip[aria-pressed=true]::before{background:var(--interp);border-color:var(--interp)}
-.chips.evid .chip[aria-pressed=true]{color:var(--evid)}
-.chips.evid .chip[aria-pressed=true]::before{background:var(--evid);border-color:var(--evid)}
+  background:var(--surface);color:var(--ink);border:1px solid var(--line-2);
+  border-radius:var(--r);transition:border-color .15s,background .15s,color .15s}
+.chip::before{content:'';position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  width:19px;height:19px;border:1.5px solid var(--line-2);border-radius:5px;
+  background:var(--surface);transition:all .15s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-2)}
+.chip[aria-pressed=true]::before{border-color:var(--accent);
+  background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat}
+.chips.interp .chip[aria-pressed=true]{background:var(--interp-bg);border-color:var(--interp);color:var(--interp)}
+.chips.interp .chip[aria-pressed=true]::before{border-color:var(--interp);
+  background:var(--interp) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat}
 
-/* three-state provision */
-.triple{border-top:1px solid var(--hair)}
-.trow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--hair);flex-wrap:wrap}
-.tlabel{flex:1 1 210px;font-size:15px;line-height:1.35}
-.relmark{font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--evid);margin-left:6px}
-.tbtn{font-family:inherit;font-size:13.5px;padding:7px 12px;min-width:60px;cursor:pointer;
-  background:#fff;color:var(--ink-2);border:1px solid var(--hair);border-radius:2px}
-.tbtn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.trow.rel .tlabel{font-weight:600}
-@media(max-width:640px){.tlabel{flex:1 1 100%;margin-bottom:4px}.tbtn{flex:1;min-width:0}}
+/* ---------- three-state provision ---------- */
+.triple{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.trow{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r)}
+.trow.rel{border-color:var(--accent-mid);background:var(--raised)}
+.tlabel{flex:1 1 210px;font-size:16px;line-height:1.35}
+.relmark{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);margin-left:6px}
+.tbtn{font-family:var(--serif);font-size:14.5px;height:34px;padding:0 14px;min-width:62px;
+  cursor:pointer;background:var(--surface);color:var(--ink-2);
+  border:1px solid var(--line-2);border-radius:999px;transition:all .15s}
+.tbtn:hover{border-color:var(--accent)}
+.tbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.trow.rel .tlabel{font-weight:700}
 
-/* nav */
-.nav{display:flex;justify-content:space-between;align-items:center;margin-top:36px;gap:14px}
-button.go{
-  font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:500;
-  letter-spacing:.01em;padding:11px 30px;cursor:pointer;
-  background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:2px;
-}
-button.go:hover{background:#000}
-button.go[disabled]{opacity:.35;cursor:not-allowed}
-
-/* keyboard focus */
-:focus-visible{outline:2px solid var(--interp);outline-offset:2px;border-radius:2px}
-.chip:focus-visible,.tbtn:focus-visible,button:focus-visible{outline:2px solid var(--interp);outline-offset:2px}
-button.back{
-  font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:400;
-  padding:11px 0;cursor:pointer;
-  background:none;color:var(--ink-3);border:none;
-}
+/* ---------- nav ---------- */
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:30px;gap:14px}
+.navhint{flex:1 1 auto;text-align:right;font-size:14.5px;color:var(--ink-3);line-height:1.35;min-width:0}
+button.go{font-family:var(--serif);font-size:17px;height:50px;padding:0 30px;cursor:pointer;
+  background:var(--accent);color:#fff;border:none;border-radius:999px;
+  box-shadow:0 6px 16px -6px rgba(20,82,73,.6);transition:background .15s,transform .15s}
+button.go:hover{background:var(--accent-2);transform:translateY(-1px)}
+button.go[disabled]{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+button.back{font-family:var(--serif);font-size:16px;height:50px;padding:0 6px;cursor:pointer;
+  background:none;color:var(--ink-3);border:none}
 button.back:hover{color:var(--ink)}
+button.go,button.back{white-space:nowrap}
 
-.emerg{border:2px solid var(--interp);padding:18px 20px;margin:34px 0 28px}
-.emerg h3{margin:0 0 10px;font-size:17px;font-weight:700;color:var(--interp)}
-.emerg p{margin:0 0 10px;font-size:15px;line-height:1.55}
-.emerg ul{margin:0 0 10px;padding-left:20px;font-size:15px;line-height:1.55}
+/* ---------- focus ---------- */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-sm)}
+select:focus-visible,input:focus-visible,textarea:focus-visible{border-color:var(--accent)}
+
+/* ---------- emergency / flags ---------- */
+.emerg{background:var(--flag-bg);border:1px solid #efcfc8;border-radius:var(--r);
+  padding:18px 20px;margin:28px 0}
+.emerg h3{margin:0 0 10px;font-size:18px;font-weight:700;color:var(--flag)}
+.emerg p{margin:0 0 10px;font-size:16px;line-height:1.5}
+.emerg ul{margin:0 0 10px;padding-left:20px;font-size:16px;line-height:1.5}
 .emerg li{margin-bottom:5px}
 .emerg .tel{font-weight:700;white-space:nowrap}
-.emerg .geo{font-size:13.5px;color:var(--ink-3);margin:0}
-.flag{
-  border:1px solid var(--interp);border-left-width:3px;
-  padding:16px 18px;margin:24px 0;font-size:15.5px;color:var(--interp);line-height:1.55;
-}
-.flag strong{display:block;margin-bottom:6px;font-weight:600}
+.emerg .geo{font-size:14px;color:var(--ink-3);margin:0}
+.emerg a{color:var(--flag);text-underline-offset:2px}
+.flag{background:var(--flag-bg);border:1px solid #efcfc8;border-radius:var(--r);
+  padding:14px 18px;margin:18px 0;font-size:16px;color:var(--ink-2);line-height:1.5}
+.flag strong{display:block;margin-bottom:6px;font-weight:700;color:var(--flag)}
 
-.reflist{font-size:15px;margin:14px 0 0;padding:0;list-style:none}
+.reflist{font-size:16px;margin:14px 0 0;padding:0;list-style:none}
 .reflist li{margin-bottom:7px;padding-left:20px;text-indent:-20px}
-.reflist a{color:var(--evid);text-underline-offset:2px}
+.reflist a{color:var(--accent);text-underline-offset:2px}
 
-/* comparison rendered as a journal table */
-.tablewrap{margin:30px 0 8px}
-.compare{width:100%;border-collapse:collapse;table-layout:fixed;
-  border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)}
-.compare th{
-  font-family:Arial,Helvetica,sans-serif;font-size:10.5px;letter-spacing:.09em;
-  text-transform:uppercase;font-weight:600;text-align:left;
-  padding:11px 16px 11px 0;border-bottom:1px solid var(--rule);vertical-align:bottom;
-}
-.compare th:last-child{padding-right:0;padding-left:16px}
-.compare td{padding:18px 16px 18px 0;vertical-align:top;font-size:16px;line-height:1.5;width:50%;
+/* ---------- comparison table ---------- */
+.tablewrap{margin:28px 0 8px;border:1px solid var(--line);border-radius:var(--r);
+  overflow:hidden;background:var(--surface)}
+.compare{width:100%;border-collapse:collapse;table-layout:fixed}
+.compare th{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  text-align:left;padding:13px 18px;border-bottom:1px solid var(--line);
+  vertical-align:bottom;background:var(--raised)}
+.compare td{padding:18px;vertical-align:top;font-size:16.5px;line-height:1.5;width:50%;
   overflow-wrap:anywhere;word-break:break-word}
-.compare td:last-child{padding-right:0;padding-left:16px;border-left:1px solid var(--hair)}
+.compare td:last-child{border-left:1px solid var(--line)}
+.compare th:last-child{border-left:1px solid var(--line)}
 .compare th.h-i,.compare td.h-i{color:var(--interp)}
 .compare th.h-e,.compare td.h-e{color:var(--evid)}
+.compare th.h-i{background:var(--interp-bg)}
+.compare th.h-e{background:var(--evid-bg)}
 .compare ul{margin:0;padding-left:17px}
 .compare li{margin-bottom:5px}
-.caption{font-size:14px;color:var(--ink-2);line-height:1.5;margin:0 0 26px}
-.caption em{font-style:normal;font-weight:600}
+.caption{font-size:14.5px;color:var(--ink-2);line-height:1.5;margin:0 0 26px}
+.caption em{font-style:normal;font-weight:700}
 @media(max-width:540px){
   .compare,.compare tbody,.compare tr,.compare td,.compare th{display:block;width:100%}
-  .compare td:last-child{border-left:none;border-top:1px solid var(--hair);padding-left:0}
-  .compare th:last-child{padding-left:0}
+  .compare td:last-child,.compare th:last-child{border-left:none;border-top:1px solid var(--line)}
 }
 
-/* summary */
-.summary{border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule);padding:4px 0}
-.sumrow{padding:15px 0;border-bottom:1px solid var(--hair);display:grid;
-  grid-template-columns:150px 1fr;gap:18px}
+/* ---------- record summary ---------- */
+.summary{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);
+  overflow:hidden}
+.sumrow{display:grid;grid-template-columns:170px 1fr;gap:18px;padding:14px 18px;
+  border-bottom:1px solid var(--line)}
 .sumrow:last-child{border-bottom:none}
-.sumkey{font-family:Arial,Helvetica,sans-serif;font-weight:600;font-size:10.5px;letter-spacing:.08em;
-  text-transform:uppercase;color:var(--ink-3);padding-top:4px}
-.sumval{font-size:15.5px;line-height:1.5;overflow-wrap:anywhere;word-break:break-word}
+.sumkey{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  color:var(--ink-3);padding-top:4px}
+.sumval{font-size:16.5px;line-height:1.5;overflow-wrap:anywhere;word-break:break-word}
 @media(max-width:540px){.sumrow{grid-template-columns:1fr;gap:5px}}
 
-.foot{margin-top:46px;padding-top:18px;border-top:1px solid var(--hair);
-  font-size:13.5px;color:var(--ink-3);line-height:1.5}
-
-
-
-.goal{font-size:15px;line-height:1.6;color:var(--ink-2);margin:0 0 26px;
-  padding-bottom:18px;border-bottom:1px solid var(--hair)}
-details.refs,details.why{margin-top:26px;border-top:1px solid var(--hair);padding-top:12px;
-  font-size:13.5px;line-height:1.55;color:var(--ink-2)}
-details.why{margin-top:-14px;margin-bottom:24px;border-top:none;padding-top:0}
-details.refs>summary,details.why>summary{
-  cursor:pointer;list-style:none;font-family:Arial,Helvetica,sans-serif;font-weight:600;
-  font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);
-  padding:4px 0;-webkit-tap-highlight-color:transparent}
+/* ---------- disclosure blocks ---------- */
+details.refs,details.why{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;
+  font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+details.why{margin-top:-10px;margin-bottom:24px;border-top:none;padding-top:0}
+details.refs>summary,details.why>summary{cursor:pointer;list-style:none;
+  font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);padding:4px 0;-webkit-tap-highlight-color:transparent}
 details.refs>summary::-webkit-details-marker,details.why>summary::-webkit-details-marker{display:none}
 details.refs>summary::after,details.why>summary::after{content:'  +';font-weight:400}
 details.refs[open]>summary::after,details.why[open]>summary::after{content:'  \2212'}
-details.refs>summary:hover,details.why>summary:hover{color:var(--ink)}
-details.why>div{font-size:15px;color:var(--ink-2);line-height:1.6;padding-top:8px;font-weight:300}
-.refs{margin-top:30px;padding-top:16px;border-top:1px solid var(--hair);font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+details.refs>summary:hover,details.why>summary:hover{color:var(--accent-2)}
+details.why>div{font-size:16px;color:var(--ink-2);line-height:1.55;padding-top:8px}
+.refs{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:14.5px;line-height:1.55;color:var(--ink-2)}
 .goal + .refs{border-top:none;margin-top:20px;padding-top:0}
-.refs h4{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;
+.refs h4{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;
   color:var(--ink-3);margin:0 0 7px}
 .refs ul{margin:0 0 16px;padding-left:16px}
 .refs li{margin-bottom:4px}
-.refs a{color:var(--evid);text-underline-offset:2px}
+.refs a{color:var(--accent);text-underline-offset:2px}
 .refs .cited{margin:0}
 .refs .cited li{color:var(--ink-3)}
 
-/* phone */
+.foot{max-width:760px;font-size:13.5px;color:var(--ink-3);line-height:1.5;margin:22px 4px 0}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:16px}
+  .rail{position:static}
+  .rail .k{display:none}
+  .tb-stage{display:none}
+  /* five numbered dots in a row; the stage is named in the line beneath */
+  .tracker{flex-direction:row;gap:0;justify-content:space-between;align-items:center}
+  .tracker::before{left:16px;right:16px;top:50%;bottom:auto;height:2px;width:auto;
+    transform:translateY(-1px)}
+  .tracker .trk{flex:0 0 auto;width:auto;padding:0;justify-content:center}
+  .tracker .trk.on{background:none;box-shadow:none}
+  .tracker .dot{width:32px;height:32px;font-size:15px}
+  .tracker .tx{display:none}
+  .prog{margin:14px 0 0;font-size:14.5px;color:var(--ink-2)}
+  .pstage{display:inline}
+  .bar{margin-left:0}
+  .card{padding:26px 20px;border-radius:var(--r)}
+}
 @media(max-width:640px){
-  .wrap{padding:0 18px 24px}
-  body{font-size:16px}
-  .runhead{padding:16px 0 9px;margin-bottom:24px;font-size:10px;gap:12px}
-  .runhead span:first-child{display:none}
-  .runhead span:last-child{flex:1 1 auto;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  h1{font-size:26px;line-height:1.28}
-  h2{font-size:22px;line-height:1.3}
-  .lede{font-size:16px;margin-bottom:24px}
+  body{font-size:17px}
+  .tb-inner{gap:10px;padding-top:10px;padding-bottom:10px}
+  .brand .bs{display:none}
+  h1{font-size:30px} h2{font-size:25px}
+  .lede,.goal{font-size:17px}
   .row{flex-direction:column;gap:12px}
-  .row>*{min-width:0;width:100%}
-  .note{font-size:15px;margin:22px 0}
+  .row>*{flex:0 0 auto;min-width:0;width:100%}
   .field{margin-bottom:24px}
-  .emerg{border:2px solid var(--interp);padding:18px 20px;margin:34px 0 28px}
-.emerg h3{margin:0 0 10px;font-size:17px;font-weight:700;color:var(--interp)}
-.emerg p{margin:0 0 10px;font-size:15px;line-height:1.55}
-.emerg ul{margin:0 0 10px;padding-left:20px;font-size:15px;line-height:1.55}
-.emerg li{margin-bottom:5px}
-.emerg .tel{font-weight:700;white-space:nowrap}
-.emerg .geo{font-size:13.5px;color:var(--ink-3);margin:0}
-.flag{padding:14px 16px;font-size:15px}
-  .reflist{font-size:15px}
-  .tablewrap{margin:24px 0 8px}
-  /* keep the controls reachable without scrolling back */
-  .nav{
-    position:sticky;bottom:0;margin-top:28px;
-    padding:12px 18px calc(12px + env(safe-area-inset-bottom));
-    margin-left:-18px;margin-right:-18px;
-    background:var(--paper);border-top:1px solid var(--hair);
-  }
-  button.go{padding:14px 26px;font-size:16px;flex:0 0 auto}
-  button.back{padding:14px 2px;font-size:16px}
+  .chip{font-size:16px}
+  .nav{position:sticky;bottom:0;margin-top:24px;
+    padding:12px 20px calc(12px + env(safe-area-inset-bottom));
+    margin-left:-20px;margin-right:-20px;
+    background:rgba(242,244,243,.94);backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+  .navhint{flex:1 1 100%;order:-1;text-align:left;font-size:14px;margin-bottom:2px}
+  .tbtn{flex:1;min-width:0}
+  .tlabel{flex:1 1 100%;margin-bottom:4px}
 }
 @media(max-width:400px){
-  .wrap{padding:0 14px 24px}
-  .nav{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}
-  h1{font-size:24px} h2{font-size:20px}
+  h1{font-size:27px} h2{font-size:22px}
+  .card{padding:22px 16px}
+  .nav{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
 }
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media print{.nav,.runhead{display:none}body{background:#fff}}
+@media print{
+  .nav,.topbar,.rail,.foot{display:none!important}
+  body{background:#fff;font-size:11pt}
+  .shell{display:block;padding:0;max-width:none}
+  .card{box-shadow:none;border:none;padding:0;border-radius:0}
+  .summary,.tablewrap{border:1px solid #ccc}
+  details.refs,details.why{display:none}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="runhead"><span>Evaluating a behavioral concern</span><span id="progress"></span></header>
-  <main id="screen" aria-live="polite"><noscript><h2>JavaScript required</h2><p class="lede">This tool needs JavaScript enabled to run.</p></noscript></main>
-  <div class="nav" id="nav"></div>
-  <p class="foot">Educational aid only. This instrument does not provide veterinary or behavioral diagnosis or advice and is not a substitute for professional assessment. Seek professional assistance for behaviors that may pose a safety risk. No data are stored or transmitted.</p>
-  <p class="foot" style="margin-top:8px">Version 1.0 (September 2026). Accompanies Cherry, Florkiewicz, and Henry, <i>One Behavior, Many Explanations</i>.</p>
+<header class="topbar">
+  <div class="tb-inner">
+    <span class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <line x1="12" y1="18" x2="27" y2="8"  stroke="#9cc2bb" stroke-width="1.6"/>
+        <line x1="12" y1="18" x2="29" y2="18" stroke="#9cc2bb" stroke-width="1.6"/>
+        <line x1="12" y1="18" x2="27" y2="28" stroke="#9cc2bb" stroke-width="1.6"/>
+        <circle cx="27" cy="8"  r="3.4" fill="none" stroke="#145249" stroke-width="1.6"/>
+        <circle cx="29" cy="18" r="3.4" fill="none" stroke="#145249" stroke-width="1.6"/>
+        <circle cx="27" cy="28" r="3.4" fill="none" stroke="#145249" stroke-width="1.6"/>
+        <circle cx="12" cy="18" r="5.2" fill="#145249"/>
+      </svg>
+      <span class="bt">One behavior, many explanations<span class="bs">Behavioral concern tool</span></span>
+    </span>
+    <span class="tb-stage" id="progress"></span>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <p class="k">Process</p>
+    <nav class="tracker" id="tracker" aria-label="Stages"></nav>
+    <p class="prog" id="stepcount"></p>
+    <div class="bar"><i id="barfill" style="width:0%"></i></div>
+  </aside>
+
+  <main class="content">
+    <div class="card">
+      <div id="screen" aria-live="polite"><noscript><h2>JavaScript required</h2><p class="lede">This decision aid needs JavaScript enabled to run.</p></noscript></div>
+      <div class="nav" id="nav"></div>
+    </div>
+    <p class="foot">Decision aid only. It does not provide veterinary or behavioral diagnosis or advice and is not a substitute for professional assessment. Seek professional assistance for behaviors that may pose a safety risk. No data are stored or transmitted.</p>
+    <p class="foot" style="margin-top:8px">Version 1.1 (December 2026). Accompanies Cherry, Florkiewicz, and Henry, <i>One Behavior, Many Explanations</i>.</p>
+  </main>
 </div>
 
 <script>
@@ -267,16 +344,20 @@ window.onerror=function(m,src,line){
   b.textContent='Error line '+line+': '+m;
   document.body.appendChild(b);
 };
-const A={}; let step=0;
+const A={}; let step=0, maxStep=0;
+// preview: ?preview=1 unlocks every Continue so the screens can be reviewed
+// without entering data. Off unless the flag is in the URL; nothing else changes.
+const PREVIEW=false;
 const el=document.getElementById('screen'), nav=document.getElementById('nav'), prog=document.getElementById('progress');
+const tracker=document.getElementById('tracker'), barfill=document.getElementById('barfill'), stepcount=document.getElementById('stepcount');
 
 const SPECIES=['dog','cat'];
 const AGES=['under 6 months','6 to 11 months','1 to 2 years','3 to 6 years','7 to 10 years','11 years or older','unknown'];
 const SEXES=['female','male','unknown'];
 const NEUTER=['spayed or neutered','intact','unknown'];
-const BEHAVIORS_BOTH=['scratching','chewing or destroying objects','urinating outside the usual or appropriate location','defecating outside the usual or appropriate location','digging','pacing or circling','lunging','growling or hissing','hiding','not responding when called'];
-const BEHAVIORS_DOG=['barking','howling'];
-const BEHAVIORS_CAT=['meowing','yowling at night'];
+const BEHAVIORS_BOTH=['scratching','chewing or destroying objects','urinating outside the usual or appropriate location','defecating outside the usual or appropriate location','digging','pacing or circling','lunging','growling or hissing','hiding','not responding when called','guarding food, toys, or resting places','destroying things when left alone','distress when left alone','fear of noises','fear of unfamiliar people','overgrooming or licking until sore','eating things that are not food','eating feces','repetitive spinning or tail chasing','mounting people or objects','stealing food or getting into bins','escaping or roaming'];
+const BEHAVIORS_DOG=['barking','howling','pulling on the lead','jumping up on people','chasing cars, bikes, or joggers'];
+const BEHAVIORS_CAT=['meowing','yowling at night','spraying or marking indoors','overactive play or attacking ankles'];
 const OTHER_BEHAVIOR='something else (describe)';
 function behaviorsFor(sp){
   const extra = sp==='dog'?BEHAVIORS_DOG : sp==='cat'?BEHAVIORS_CAT : BEHAVIORS_DOG.concat(BEHAVIORS_CAT);
@@ -303,7 +384,7 @@ const BEFORE=['I arrive','I leave','A visitor arrives','Another animal is nearby
 const AFTER=['I react or speak to them','I move them away','They are left alone','They get something they wanted','They get access to something','The person or animal went away','Nothing changes'];
 const HOUSEHOLD=['A move or renovation','A new person in the home','A person left the home','A new animal','An animal died or left','A change in my working hours','A change in their routine or diet','Nothing has changed'];
 
-const NEEDS_ALL=['Opportunities to explore at a comfortable pace','Chances to work for or search out food','Social contact when they seek it, and the ability to withdraw from it','Play that suits this individual','Somewhere undisturbed to sleep','Somewhere to retreat and be left alone','Some say over what happens to them','A routine they can predict'];
+const NEEDS_ALL=['Opportunities to explore at a comfortable pace','Physical exercise suited to their age and condition','Chances to work for or search out food','Social contact when they seek it, and the ability to withdraw from it','Play that suits this individual','Somewhere undisturbed to sleep','Somewhere to retreat and be left alone','Some say over what happens to them','A routine they can predict'];
 const NEEDS_DOG=['Sniffing on walks, at their own pace','Something appropriate to chew','Somewhere it is acceptable to dig'];
 const NEEDS_CAT=['Somewhere appropriate to scratch, near where they spend time','Somewhere high to climb and sit','Something to chase and catch','Somewhere to hide'];
 
@@ -332,9 +413,11 @@ const PLANS={
  'Not enough evidence yet':'Consider keeping a short daily note of when the behavior happens and what surrounds it, then work through this again.'};
 
 // behaviors where new or changed onset warrants medical consideration regardless of reported signs
-const MEDSENS=['urinating outside the usual or appropriate location','defecating outside the usual or appropriate location','pacing or circling','howling','meowing','yowling at night','growling or hissing','lunging','hiding','not responding when called'];
+const MEDSENS=['urinating outside the usual or appropriate location','defecating outside the usual or appropriate location','pacing or circling','howling','meowing','yowling at night','growling or hissing','lunging','hiding','not responding when called','repetitive spinning or tail chasing','distress when left alone','destroying things when left alone','eating feces','escaping or roaming','guarding food, toys, or resting places','overactive play or attacking ankles'];
 const SAFETY_CONCERNS=['Safety of a person','Safety of another animal'];
-const AGGRESSIVE_FORM=['lunging','growling or hissing'];
+// the reported behavior is itself a fear presentation
+const FEAR_FORM=['fear of noises','fear of unfamiliar people'];
+const AGGRESSIVE_FORM=['lunging','growling or hissing','guarding food, toys, or resting places'];
 const DIRECTED_LIVING=['a person in the household','a visitor','another animal in the household','an animal outside'];
 
 // opportunities plausibly relevant to each presenting behavior
@@ -347,12 +430,30 @@ const RELEVANT={
  'meowing':['Social contact when they seek it, and the ability to withdraw from it','A routine they can predict','Play that suits this individual'],
  'yowling at night':['Social contact when they seek it, and the ability to withdraw from it','A routine they can predict','Play that suits this individual'],
  'howling':['Social contact when they seek it, and the ability to withdraw from it','A routine they can predict'],
- 'pacing or circling':['Somewhere undisturbed to sleep','Some say over what happens to them','Play that suits this individual']
+ 'pacing or circling':['Somewhere undisturbed to sleep','Some say over what happens to them','Play that suits this individual','Physical exercise suited to their age and condition'],
+ 'guarding food, toys, or resting places':['Some say over what happens to them','Somewhere to retreat and be left alone','A routine they can predict'],
+ 'destroying things when left alone':['Something appropriate to chew','Physical exercise suited to their age and condition','A routine they can predict','Chances to work for or search out food'],
+ 'distress when left alone':['A routine they can predict','Somewhere to retreat and be left alone','Social contact when they seek it, and the ability to withdraw from it'],
+ 'fear of noises':['Somewhere to retreat and be left alone','Some say over what happens to them','A routine they can predict'],
+ 'fear of unfamiliar people':['Somewhere to retreat and be left alone','Some say over what happens to them'],
+ 'overgrooming or licking until sore':['Opportunities to explore at a comfortable pace','Play that suits this individual','A routine they can predict'],
+ 'eating things that are not food':['Chances to work for or search out food','Something appropriate to chew','Opportunities to explore at a comfortable pace'],
+ 'eating feces':['Chances to work for or search out food','Opportunities to explore at a comfortable pace'],
+ 'repetitive spinning or tail chasing':['Physical exercise suited to their age and condition','Play that suits this individual','Opportunities to explore at a comfortable pace'],
+ 'mounting people or objects':['Play that suits this individual','Physical exercise suited to their age and condition','Social contact when they seek it, and the ability to withdraw from it'],
+ 'stealing food or getting into bins':['Chances to work for or search out food','Opportunities to explore at a comfortable pace'],
+ 'escaping or roaming':['Opportunities to explore at a comfortable pace','Physical exercise suited to their age and condition','Social contact when they seek it, and the ability to withdraw from it'],
+ 'pulling on the lead':['Physical exercise suited to their age and condition','Opportunities to explore at a comfortable pace','Sniffing on walks, at their own pace'],
+ 'jumping up on people':['Social contact when they seek it, and the ability to withdraw from it','Physical exercise suited to their age and condition','Play that suits this individual'],
+ 'chasing cars, bikes, or joggers':['Physical exercise suited to their age and condition','Play that suits this individual','Opportunities to explore at a comfortable pace'],
+ 'spraying or marking indoors':['Some say over what happens to them','Somewhere to retreat and be left alone','A routine they can predict'],
+ 'overactive play or attacking ankles':['Play that suits this individual','Something to chase and catch','Physical exercise suited to their age and condition']
 };
 
 const RELEVANT_SPECIES={
  dog:{'scratching':['Some say over what happens to them','A routine they can predict'],
-      'hiding':['Somewhere to retreat and be left alone','Some say over what happens to them']},
+      'hiding':['Somewhere to retreat and be left alone','Some say over what happens to them'],
+      'not responding when called':['Physical exercise suited to their age and condition','Opportunities to explore at a comfortable pace','Sniffing on walks, at their own pace']},
  cat:{'chewing or destroying objects':['Chances to work for or search out food','Something to chase and catch','Opportunities to explore at a comfortable pace'],
       'digging':['Chances to work for or search out food','Opportunities to explore at a comfortable pace']}
 };
@@ -367,6 +468,13 @@ function relevantFor(){
   const shown=provisionList();
   return base.filter(x=>shown.includes(x));
 }
+// Provisions the inference may draw on. Where a behavior has no specific
+// mapping, every shown provision counts, so an answer is never collected
+// and then ignored.
+function consideredProvisions(){
+  const rel=relevantFor();
+  return rel.length?rel:provisionList();
+}
 const NONE={changed:'Nothing has changed',household:'Nothing has changed',
             before:'Nothing I can identify',after:'Nothing changes',
             signs:'None that I have noticed',clinical:'None of these',
@@ -379,6 +487,7 @@ function positive(k){const n=NONE[k];return (A[k]||[]).filter(v=>v!==n)}
 function answered(k){return (A[k]||[]).length>0}
 function hasInitial(){return !!((A.initialText||'').trim()) || (A.initial||[]).length>0}
 function stepOk(){
+  if(PREVIEW)return true;
   if(step===1)return ['species','behavior','age','sex','neuter','place','directed','when','freq','episode','duration'].every(k=>A[k])
     && (!isOther() || !!(A.behaviorOther||'').trim());
   if(step===2)return answered('concerns')
@@ -394,7 +503,12 @@ function stepOk(){
   if(step===10)return answered('verdict');
   return true;
 }
-function syncNext(){const b=document.getElementById('next'); if(b)b.disabled=!stepOk();}
+function syncNext(){
+  const b=document.getElementById('next'); const ok=stepOk();
+  if(b)b.disabled=!ok;
+  const h=document.getElementById('navhint');
+  if(h)h.textContent = ok?'':missingText();
+}
 function anyOf(k,list){return (A[k]||[]).some(x=>list.includes(x))}
 const SELF_INJURY=['Panic when left alone','Repeated attempts to escape or hide'];
 function selfInjuryRisk(){return anyOf('clinical',SELF_INJURY)}
@@ -406,7 +520,7 @@ function safetyTriggered(){
       || selfInjuryRisk()
       || (aggressiveForm && directedAtLiving);
 }
-const ALWAYS_MED=['urinating outside the usual or appropriate location','defecating outside the usual or appropriate location'];
+const ALWAYS_MED=['urinating outside the usual or appropriate location','defecating outside the usual or appropriate location','overgrooming or licking until sore','eating things that are not food','spraying or marking indoors'];
 function changeReported(){
   // any positive change indicator counts, even if 'Nothing has changed' was also ticked
   return CHANGED.some(c=>c!=='Nothing has changed'&&has('changed',c));
@@ -436,22 +550,26 @@ function behavioralTriggered(){
 function inferred(){
   const out=new Set();
   if(medicalTriggered()) out.add('A physical or medical contribution');
+  // Ingestion of non-food items: the causal literature is split between
+  // chronic enteropathy and behavioral origin, so both stand.
+  if(A.behavior==='eating things that are not food') out.add('Learning history or consequences may be contributing');
   if(behavioralTriggered()) out.add('Something that needs professional behavioral assessment');
-  if(anyOf('clinical',['Intense or persistent fear','Panic when left alone','Constantly on alert, hard to relax','Takes a long time to settle after something startles them'])) out.add('Fear or anxiety');
+  if(anyOf('clinical',['Intense or persistent fear','Panic when left alone','Constantly on alert, hard to relax','Takes a long time to settle after something startles them'])
+     || FEAR_FORM.includes(A.behavior)) out.add('Fear or anxiety');
   if(has('before','Something was taken away or blocked')||has('before','An animal is visible outside')) out.add('An affective response associated with blocked access or an external stimulus');
   const strongConsequence = anyOf('after',['They get something they wanted','They get access to something','The person or animal went away']);
   const DIRECTED_PERSON=['a person in the household','a visitor'];
   const attentionPlausible = has('after','I react or speak to them') && DIRECTED_PERSON.includes(A.directed);
   if(strongConsequence||attentionPlausible) out.add('Learning history or consequences may be contributing');
-  const rel=relevantFor();
   const P=A.prov||{};
-  const relNo=rel.filter(r=>P[r]==='no');
+  const relNo=consideredProvisions().filter(r=>P[r]==='no');
   if(relNo.length) out.add('Environmental provision may be contributing');
   // genuine location/timing mismatch: normal behavior, adequate provision, household-impact concern, nothing clinical
   const HOUSEHOLD_IMPACT=['Damage to property','Noise','Mess or hygiene','Disrupts sleep','Disrupts my routine','Complaints from others'];
-  const relOK=relevantFor().every(r=>(A.prov||{})[r]==='yes');
+  const relOK=consideredProvisions().every(r=>(A.prov||{})[r]==='yes');
   if(has('typical','Yes, species-typical') && anyOf('concerns',HOUSEHOLD_IMPACT)
-     && relOK && !medicalTriggered() && !behavioralTriggered() && !safetyTriggered())
+     && relOK && !FEAR_FORM.includes(A.behavior)
+     && !medicalTriggered() && !behavioralTriggered() && !safetyTriggered())
     out.add('Species-typical behavior expressed where or when it conflicts with the household');
   if((A.household||[]).length>0 && !has('household','Nothing has changed')) out.add('A response to a change in the household or routine');
   if(out.size===0) out.add('Not enough evidence yet');
@@ -488,21 +606,22 @@ const STAGES=['',
  '1 \u00b7 Identify and record \u00b7 Animal and behavior',
  '1 \u00b7 Identify and record \u00b7 Basis of concern',
  '1 \u00b7 Identify and record \u00b7 Initial explanation',
- '2 \u00b7 Gather evidence \u00b7 Species repertoire',
+ '2 \u00b7 Gather evidence \u00b7 Normal for the species',
  '2 \u00b7 Gather evidence \u00b7 Change from baseline',
  '2 \u00b7 Gather evidence \u00b7 Context and provision',
- '2 \u00b7 Gather evidence \u00b7 Physical contribution',
- '2 \u00b7 Gather evidence \u00b7 Affective and clinical',
- '3 \u00b7 Compare \u00b7 Candidate explanations',
+ '2 \u00b7 Gather evidence \u00b7 Physical signs',
+ '2 \u00b7 Gather evidence \u00b7 Emotional and behavioral patterns',
+ '3 \u00b7 Compare \u00b7 Possible explanations',
  '3 \u00b7 Compare \u00b7 Initial explanation',
  '4 \u00b7 Plan and act',
  '5 \u00b7 Evaluate and reassess'];
 
 const SCREENS=[
 ()=>`<h1>Working through a behavioral concern</h1>
-<p class="lede">A structured tool for describing a behavioral concern, considering relevant evidence, and reconsidering your initial explanation.</p>
+<p class="lede">A structured decision aid for describing a behavioral concern, considering relevant evidence, and reconsidering your initial explanation.</p>
+<p class="note"><strong>Who this is for.</strong> Caregivers, veterinarians, and behavior professionals. No training in animal behavior is needed to work through it. It does not diagnose or treat anything: where your answers suggest a safety risk or a possible medical cause, it stops and directs you to a veterinarian or a qualified behavior professional rather than continuing on its own.</p>
 <div class="emerg">
-<h3>If this is an emergency, do not use this tool</h3>
+<h3>If this is an emergency, do not use this decision aid</h3>
 <p>Seek immediate veterinary attention if the animal is collapsed, having difficulty breathing, bleeding heavily, having seizures, unable to stand, or straining to urinate without producing urine.</p>
 <p>If a person has been bitten or injured, seek medical attention and follow local reporting requirements before continuing.</p>
 <ul>
@@ -537,15 +656,15 @@ ${has('concerns','Something else (describe)')?`<div class="field" style="margin-
 ()=>`${safetyBanner()}<h2>Initial explanation</h2>
 <p class="goal">In your own words, what do you currently think is causing this behavior?</p>
 <p class="hint" style="margin:-18px 0 16px">If you are not sure, say so. That is a legitimate starting point and will be recorded as one.</p>
-<details class="why"><summary>Why are we asking this?</summary><div>Your initial explanation is a hypothesis, not a conclusion. People often begin forming an explanation while the behavior is still being observed, sometimes without realizing it (Winter &amp; Uleman, 1984), and an explanation already held can influence which information is noticed or sought afterward (Nickerson, 1998). How people explain companion animal behavior can also influence how they respond to it (Rajecki et al., 2007). This tool records your explanation now, before gathering further information, and returns to it later so it can be compared against what you find.</div></details>
+<details class="why"><summary>Why are we asking this?</summary><div>Your initial explanation is a hypothesis, not a conclusion. People often begin forming an explanation while the behavior is still being observed, sometimes without realizing it (Winter &amp; Uleman, 1984), and an explanation already held can influence which information is noticed or sought afterward (Nickerson, 1998). How people explain companion animal behavior can also influence how they respond to it (Rajecki et al., 2007). This decision aid records your explanation now, before gathering further information, and returns to it later so it can be compared against what you find.</div></details>
 <div class="field"><textarea data-name="initialText" aria-label="What do you currently think is causing this behavior?" placeholder="">${esc(A.initialText||'')}</textarea></div>
 <div class="field"><span class="label">Or select any that fit</span>
 <p class="hint">Select as many as apply. Answer in the box above, here, or both.</p>
 ${chips('initial',TRAITS,'interp')}</div>
 <details class="refs"><summary>Evidence &amp; sources</summary><h4>Further information</h4><ul><li><a href="https://avsab.org/resources/position-statements/" target="_blank" rel="noopener">AVSAB position statements, including dominance in dog training</a></li><li><a href="https://www.mdpi.com/2076-2615/12/7/807" target="_blank" rel="noopener">Csibra et al. (2022), Owner and trainer ratings of the same dogs, open access</a></li><li><a href="https://indoorpet.osu.edu/" target="_blank" rel="noopener">Ohio State Indoor Pet Initiative, written by veterinary behaviorists</a></li></ul><h4>Cited above</h4><ul class="cited"><li>Rajecki, D. W., Rasmussen, J. L., &amp; Conner, T. J. (2007). Punish and forgive. <i>Society &amp; Animals, 15</i>, 311&ndash;328.</li></ul></details>`,
-()=>{const sp=A.species||'animal';return `${safetyBanner()}<h2>Species repertoire</h2>
+()=>{const sp=A.species||'animal';return `${safetyBanner()}<h2>Normal for the species</h2>
 <p class="goal">Is this behavior part of what dogs or cats normally do?</p>
-<details class="why"><summary>What the categories mean</summary><div><strong>Species-typical</strong> describes what animals of that species normally do, such as scratching, chewing, digging, vocalizing, marking, hiding, or predatory behavior (AAHA, 2015). A species-typical behavior can still become a concern because of where, when, how often, or how intensely it occurs.<br><br><strong>Species-atypical</strong> describes behavior outside the expected repertoire, or expressed in an unusual form or context. An unfamiliar behavior should not automatically be considered abnormal, but it may warrant further investigation.<br><br><strong>Stereotypic</strong> describes repetitive, relatively invariant behavior with no obvious immediate goal or function. It can be associated with restricted environments, frustration, stress, or other welfare concerns and warrants closer evaluation.</div></details>
+<details class="why" open><summary>What the categories mean</summary><div><strong>Species-typical</strong> describes what animals of that species normally do, such as scratching, chewing, digging, vocalizing, marking, hiding, or predatory behavior (AAHA, 2015). A species-typical behavior can still become a concern because of where, when, how often, or how intensely it occurs.<br><br><strong>Species-atypical</strong> describes behavior outside the expected repertoire, or expressed in an unusual form or context. An unfamiliar behavior should not automatically be considered abnormal, but it may warrant further investigation.<br><br><strong>Stereotypic</strong> describes repetitive, relatively invariant behavior with no obvious immediate goal or function. It can be associated with restricted environments, frustration, stress, or other welfare concerns and warrants closer evaluation.</div></details>
 <div class="field"><span class="label">Classification of the observed behavior</span>
 ${chips('typical',['Yes, species-typical','No, outside the expected repertoire','Repetitive and apparently without function','I am not sure'])}</div>
 <details class="refs"><summary>Evidence &amp; sources</summary><h4>Further information</h4><ul><li><a href="https://indoorpet.osu.edu/dogs" target="_blank" rel="noopener">Indoor Pet Initiative: normal canine behavior and development</a></li><li><a href="https://indoorpet.osu.edu/cats" target="_blank" rel="noopener">Indoor Pet Initiative: understanding cats and feline life stressors</a></li><li><a href="https://catvets.com/resource/feline-behavior-guidelines/" target="_blank" rel="noopener">AAFP Feline Behavior Guidelines</a></li><li><a href="https://avsab.org/resources/position-statements/" target="_blank" rel="noopener">AVSAB position statements, including dominance in dog training</a></li></ul><h4>Cited above</h4><ul class="cited"><li>Hammerle, M., et al. (2015). 2015 AAHA canine and feline behavior management guidelines. <i>Journal of the American Animal Hospital Association, 51</i>, 205&ndash;221.</li></ul></details>`},
@@ -573,14 +692,14 @@ ${(()=>{const rel=relevantFor(), all=provisionList(), rest=all.filter(x=>!rel.in
 })()}</div>
 <details class="refs"><summary>Evidence &amp; sources</summary><h4>Further information</h4><ul><li><a href="https://catvets.com/resource/aafp-isfm-environmental-needs-guidelines/" target="_blank" rel="noopener">AAFP and ISFM Feline Environmental Needs Guidelines</a></li><li><a href="https://journals.sagepub.com/doi/full/10.1177/1098612x13477537" target="_blank" rel="noopener">Feline Environmental Needs Guidelines, full text</a></li><li><a href="https://catvets.com/resource/meeting-the-needs-of-indoor-cats-position-statement/" target="_blank" rel="noopener">AAFP: meeting the physical and emotional needs of indoor cats</a></li><li><a href="https://indoorpet.osu.edu/cats" target="_blank" rel="noopener">Indoor Pet Initiative: understanding cats and feline life stressors</a></li><li><a href="https://indoorpet.osu.edu/dogs" target="_blank" rel="noopener">Indoor Pet Initiative: normal canine behavior and development</a></li></ul><h4>Cited above</h4><ul class="cited"><li>Wilson, C., et al. (2016). Owner observations regarding cat scratching behavior. <i>Journal of Feline Medicine and Surgery</i>.</li><li>Zhang, L., &amp; McGlone, J. (2020). Scratcher preferences of adult in-home cats. <i>Applied Animal Behaviour Science</i>.</li></ul></details>`},
 ()=>{const mt=presentationWarrantsMedical();
-return `${safetyBanner()}<h2>Physical contribution</h2>
+return `${safetyBanner()}<h2>Physical signs</h2>
 <p class="goal">Have you noticed any physical changes since this started?</p>
 <details class="why"><summary>Why are we asking this?</summary><div>Physical conditions are common in animals referred for behavioral concerns and often go unrecognized by caregivers (Mills et al., 2020; Camps et al., 2019). Not noticing physical signs does not rule out a medical contribution, which is why the question is asked regardless of what you have observed.</div></details>
 ${mt?`<div class="flag"><strong>Veterinary consideration indicated by presentation</strong>${medicalReason()} Absence of recognized signs does not exclude a medical contribution.</div>`:''}
 <div class="field"><span class="label">Signs observed since onset</span>
 ${chips('signs',SIGNS)}</div>
 <details class="refs"><summary>Evidence &amp; sources</summary><h4>Further information</h4><ul><li><a href="https://www.aaha.org/resources/pain-management-for-pets/" target="_blank" rel="noopener">AAHA: recognizing signs of pain in dogs and cats</a></li><li><a href="https://www.aaha.org/resources/2022-aaha-pain-management-guidelines-for-dogs-and-cats/" target="_blank" rel="noopener">AAHA Pain Management Guidelines for Dogs and Cats (2022)</a></li><li><a href="https://www.mdpi.com/2076-2615/10/2/318" target="_blank" rel="noopener">Mills et al. (2020), Pain and problem behavior in cats and dogs, open access</a></li><li><a href="https://www.mdpi.com/2076-2615/9/12/1133" target="_blank" rel="noopener">Camps et al. (2019), Medical conditions and behavioral problems, open access</a></li></ul><h4>Cited above</h4><ul class="cited"><li>Camps, T., Amat, M., &amp; Manteca, X. (2019). A review of medical conditions and behavioral problems in dogs and cats. <i>Animals, 9</i>, 1133.</li><li>Mills, D. S., Demontigny-B&eacute;dard, I., Gruen, M., Klinck, M. P., McPeake, K. J., Barcelos, A. M., Hewison, L., Van Haevermaet, H., Denenberg, S., Hauser, H., Koch, C., Ballantyne, K., Wilson, C., Mathkari, C. V., Pounder, J., Garcia, E., Darder, P., Fatj&oacute;, J., &amp; Levine, E. (2020). Pain and problem behavior in cats and dogs. <i>Animals, 10</i>(2), 318. https://doi.org/10.3390/ani10020318</li></ul></details>`},
-()=>`${safetyBanner()}<h2>Affective and clinical contribution</h2>
+()=>`${safetyBanner()}<h2>Emotional and behavioral patterns</h2>
 <p class="goal">Have you observed any of these patterns?</p>
 <details class="why"><summary>Why are we asking this?</summary><div>Fear, frustration, anxiety, or another emotional or behavioral condition may be contributing. Similar behaviors can occur during different affective states, and clinical animal behaviorists vary in how they conceptualize and differentiate them (Wilson et al., 2024). These observations can identify a reason for further assessment, but they do not establish a diagnosis. Where several explanations appear possible, or the answer is unclear, professional assessment may be appropriate.</div></details>
 <div class="field"><span class="label">Observed patterns</span>
@@ -590,7 +709,7 @@ ${chips('clinical',CLINICAL)}</div>
 const sig=JSON.stringify([A.behavior,A.directed,A.typical,A.changed,A.household,A.signs,A.clinical,A.before,A.after,A.prov,A.concerns]);
 if(!A.explanations||A._sig!==sig){A.explanations=inferred();A._sig=sig;}
 const rel=relevantFor().filter(r=>(A.prov||{})[r]==='no');
-return `${safetyBanner()}<h2>Candidate explanations</h2>
+return `${safetyBanner()}<h2>Possible explanations</h2>
 <p class="goal">Which explanations fit what you have recorded? Add or remove any.</p>
 <details class="why"><summary>What makes an explanation useful here?</summary><div>Explanations consistent with your answers are suggested, but you can remove those that do not fit and add others. Labels such as spiteful, stubborn, mischievous, dominant, or mad at me describe an assumed intention or characteristic rather than identifying the conditions producing the behavior. A useful explanation should account for why the behavior occurs when and where it does, and point toward something that can be evaluated further.</div></details>
 ${rel.length?`<div class="note">Opportunities relevant to ${esc(behaviorLabel())} recorded as unavailable or inadequate: ${rel.join('; ').toLowerCase()}.</div>`:''}
@@ -646,7 +765,7 @@ ${behavioralTriggered()?`<div class="flag"><strong>Professional behavioral asses
 <div class="sumrow"><div class="sumkey">Contexts of absence</div><div class="sumval">${esc((A.absent||'').trim())||'not recorded'}</div></div>
 <div class="sumrow"><div class="sumkey">Basis of concern</div><div class="sumval">${(A.concerns||[]).join(', ')||'not recorded'}</div></div>
 <div class="sumrow"><div class="sumkey">Initial explanation</div><div class="sumval" style="color:var(--interp)">${[(A.initialText||'').trim()?'&ldquo;'+esc(A.initialText.trim())+'&rdquo;':'',(A.initial||[]).join(', ')].filter(Boolean).join('<br>')||'not recorded'}</div></div>
-<div class="sumrow"><div class="sumkey">Explanations retained</div><div class="sumval" style="color:var(--evid)">${(A.explanations||[]).join('; ')||'not recorded'}</div></div>
+<div class="sumrow"><div class="sumkey">Explanations supported by the evidence</div><div class="sumval" style="color:var(--evid)">${(A.explanations||[]).join('; ')||'not recorded'}</div></div>
 <div class="sumrow"><div class="sumkey">Adequacy of initial explanation</div><div class="sumval">${(A.verdict||[]).join(', ')||'not recorded'}${A.defence?'<br>Supporting observation: '+esc(A.defence):''}${A.prediction?'<br>Testable prediction: '+esc(A.prediction):''}</div></div>
 <div class="sumrow"><div class="sumkey">Plan</div><div class="sumval">${esc(A.who||'')||'not recorded'}<br>Criterion for improvement: ${esc(A.better||'')||'not recorded'}<br>Reassessment: ${esc(A.check||'')||'not recorded'}</div></div>
 </div>
@@ -674,11 +793,95 @@ ${behavioralTriggered()?`<div class="flag"><strong>Professional behavioral asses
 <button class="go" onclick="window.print()">Print or save as PDF</button></div>`}
 ];
 
+
+// --- rail: five stages of the process, from STAGES ---
+const STAGE_NAMES=['Identify and record','Gather evidence','Compare','Plan and act','Evaluate and reassess'];
+// stage number (1-5) for each step index; 0 = intro, no stage
+const STAGE_OF=[0,1,1,1,2,2,2,2,2,3,3,4,5];
+// first screen belonging to each stage, for the rail jumps
+const STAGE_START=[1,4,9,11,12];
+function substepOf(i){
+  const s=STAGES[i]||''; const p=s.split(' \u00b7 ');
+  return p.length>2?p[2]:'';
+}
+function renderRail(){
+  if(!tracker) return;
+  const cur=STAGE_OF[step]||0;
+  tracker.innerHTML=STAGE_NAMES.map((n,i)=>{
+    const num=i+1;
+    const reachable=STAGE_START[i]<=maxStep;
+    const state=(cur>num?'done':cur===num?'on':'')+(reachable?'':' locked');
+    const sub=(cur===num)?substepOf(step):'';
+    return '<button type="button" class="trk '+state+'" data-step="'+STAGE_START[i]+'"'+
+      (state.indexOf('on')===0?' aria-current="step"':'')+(reachable?'':' disabled aria-disabled="true"')+
+      ' aria-label="'+(reachable?'Go to stage ':'Not yet available: stage ')+num+', '+esc(n)+'">'+
+      '<span class="dot">'+(cur>num?'\u2713':num)+'</span>'+
+      '<span class="tx"><span class="tn">'+n+'</span>'+
+      (sub?'<span class="ts">'+esc(sub)+'</span>':'')+'</span></button>';
+  }).join('');
+  tracker.querySelectorAll('.trk').forEach(b=>b.addEventListener('click',()=>{
+    const to=parseInt(b.dataset.step,10);
+    // revisiting an earlier stage is free; skipping ahead past an unanswered
+    // screen is not, since the safety and medical prompts depend on those answers
+    if(!isNaN(to)&&to!==step&&to<=maxStep){step=to;render();}
+  }));
+  const last=SCREENS.length-1;
+  const pct=Math.round((step/last)*100);
+  if(barfill) barfill.style.width=pct+'%';
+  if(stepcount){
+    const base = step===0?'Not started':step===last?'Complete':'Step '+step+' of '+last;
+    const name = cur?STAGE_NAMES[cur-1]:'';
+    stepcount.innerHTML = esc(base)+(name?'<span class="pstage"> \u00b7 '+esc(name)+'</span>':'');
+  }
+  if(prog) prog.textContent = STAGES[step]||'';
+}
+
+
+// --- what is still blank on this screen, in the user's words ---
+const FIELD_LABELS={species:'species',behavior:'behavior',age:'age',sex:'sex',
+  neuter:'spayed or neutered',place:'location',directed:'directed toward',
+  when:'when',freq:'frequency',episode:'episode duration',duration:'duration of the concern'};
+function missingFor(){
+  const m=[];
+  if(step===1){
+    ['species','behavior','age','sex','neuter','place','directed','when','freq','episode','duration']
+      .forEach(k=>{if(!A[k])m.push(FIELD_LABELS[k])});
+    if(isOther() && !(A.behaviorOther||'').trim()) m.push('a description of the behavior');
+  }
+  else if(step===2){
+    if(!answered('concerns')) m.push('at least one reason this is a concern');
+    if(has('concerns','Something else (describe)') && !(A.concernOther||'').trim()) m.push('a description of the other concern');
+  }
+  else if(step===3){ if(!hasInitial()) m.push('your initial explanation'); }
+  else if(step===4){ if(!answered('typical')) m.push('one option'); }
+  else if(step===5){
+    if(!answered('changed')) m.push('what has changed');
+    if(!answered('household')) m.push('any household change');
+  }
+  else if(step===6){
+    const P=A.prov||{};
+    if(!answered('before')) m.push('what happens before');
+    if(!answered('after')) m.push('what happens after');
+    const n=relevantFor().filter(r=>!P[r]).length;
+    if(n) m.push(n+' provision '+(n===1?'question':'questions'));
+  }
+  else if(step===7){ if(!answered('signs')) m.push('at least one option'); }
+  else if(step===8){ if(!answered('clinical')) m.push('at least one option'); }
+  else if(step===9){ if(!answered('explanations')) m.push('at least one possible explanation'); }
+  else if(step===10){ if(!answered('verdict')) m.push('a comparison outcome'); }
+  return m;
+}
+function missingText(){
+  const m=missingFor(); if(!m.length) return '';
+  const list = m.length>3 ? m.slice(0,3).join(', ')+', and '+(m.length-3)+' more' : m.join(', ');
+  return 'Still needed: '+list;
+}
+
 function render(){
   try{ el.innerHTML=SCREENS[step](); }
   catch(e){ el.innerHTML='<h2>Something went wrong</h2><p class="lede">'+e.message+'</p>'; }
   try{ window.scrollTo(0,0); }catch(e){}
-  try{ prog.textContent = STAGES[step]||''; }catch(e){}
+  try{ renderRail(); }catch(e){}
 
   el.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
     const g=c.closest('.chips'), n=g.dataset.name, v=c.dataset.v;
@@ -723,9 +926,11 @@ function render(){
   const ok=stepOk();
   nav.innerHTML = step===0?`<span></span><button class="go" id="next">Begin</button>`
     : step===SCREENS.length-1?``
-    : `<button class="back" id="prev">Back</button><button class="go" id="next" ${ok?'':'disabled'}>Continue</button>`;
+    : `<button class="back" id="prev">Back</button>`+
+      `<span class="navhint" id="navhint">${ok?'':esc(missingText())}</span>`+
+      `<button class="go" id="next" ${ok?'':'disabled'}>Continue</button>`;
   const nx=document.getElementById('next'), pv=document.getElementById('prev');
-  if(nx)nx.addEventListener('click',()=>{step++;render()});
+  if(nx)nx.addEventListener('click',()=>{step++; if(step>maxStep)maxStep=step; render()});
   if(pv)pv.addEventListener('click',()=>{step--;render()});
 }
 render();
