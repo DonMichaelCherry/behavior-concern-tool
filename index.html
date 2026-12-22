@@ -329,10 +329,10 @@ details.why>div{font-size:16px;color:var(--ink-2);line-height:1.55;padding-top:8
 
   <main class="content">
     <div class="card">
-      <div id="screen" aria-live="polite"><noscript><h2>JavaScript required</h2><p class="lede">This decision aid needs JavaScript enabled to run.</p></noscript></div>
+      <div id="screen" aria-live="polite"><noscript><h2>JavaScript required</h2><p class="lede">This tool needs JavaScript enabled to run.</p></noscript></div>
       <div class="nav" id="nav"></div>
     </div>
-    <p class="foot">Decision aid only. It does not provide veterinary or behavioral diagnosis or advice and is not a substitute for professional assessment. Seek professional assistance for behaviors that may pose a safety risk. No data are stored or transmitted.</p>
+    <p class="foot">This is a tool only. It does not provide veterinary or behavioral diagnosis or advice and is not a substitute for professional assessment. Seek professional assistance for behaviors that may pose a safety risk. No data are stored or transmitted.</p>
     <p class="foot" style="margin-top:8px">Version 1.1 (December 2026). Accompanies Cherry, Florkiewicz, and Henry, <i>One Behavior, Many Explanations</i>.</p>
   </main>
 </div>
@@ -618,10 +618,10 @@ const STAGES=['',
 
 const SCREENS=[
 ()=>`<h1>Working through a behavioral concern</h1>
-<p class="lede">A structured decision aid for describing a behavioral concern, considering relevant evidence, and reconsidering your initial explanation.</p>
+<p class="lede">A structured tool for describing a behavioral concern, considering relevant evidence, and reconsidering your initial explanation.</p>
 <p class="note"><strong>Who this is for.</strong> Caregivers, veterinarians, and behavior professionals. No training in animal behavior is needed to work through it. It does not diagnose or treat anything: where your answers suggest a safety risk or a possible medical cause, it stops and directs you to a veterinarian or a qualified behavior professional rather than continuing on its own.</p>
 <div class="emerg">
-<h3>If this is an emergency, do not use this decision aid</h3>
+<h3>If this is an emergency, do not use this tool</h3>
 <p>Seek immediate veterinary attention if the animal is collapsed, having difficulty breathing, bleeding heavily, having seizures, unable to stand, or straining to urinate without producing urine.</p>
 <p>If a person has been bitten or injured, seek medical attention and follow local reporting requirements before continuing.</p>
 <ul>
@@ -656,7 +656,7 @@ ${has('concerns','Something else (describe)')?`<div class="field" style="margin-
 ()=>`${safetyBanner()}<h2>Initial explanation</h2>
 <p class="goal">In your own words, what do you currently think is causing this behavior?</p>
 <p class="hint" style="margin:-18px 0 16px">If you are not sure, say so. That is a legitimate starting point and will be recorded as one.</p>
-<details class="why"><summary>Why are we asking this?</summary><div>Your initial explanation is a hypothesis, not a conclusion. People often begin forming an explanation while the behavior is still being observed, sometimes without realizing it (Winter &amp; Uleman, 1984), and an explanation already held can influence which information is noticed or sought afterward (Nickerson, 1998). How people explain companion animal behavior can also influence how they respond to it (Rajecki et al., 2007). This decision aid records your explanation now, before gathering further information, and returns to it later so it can be compared against what you find.</div></details>
+<details class="why"><summary>Why are we asking this?</summary><div>Your initial explanation is a hypothesis, not a conclusion. People often begin forming an explanation while the behavior is still being observed, sometimes without realizing it (Winter &amp; Uleman, 1984), and an explanation already held can influence which information is noticed or sought afterward (Nickerson, 1998). How people explain companion animal behavior can also influence how they respond to it (Rajecki et al., 2007). This tool records your explanation now, before gathering further information, and returns to it later so it can be compared against what you find.</div></details>
 <div class="field"><textarea data-name="initialText" aria-label="What do you currently think is causing this behavior?" placeholder="">${esc(A.initialText||'')}</textarea></div>
 <div class="field"><span class="label">Or select any that fit</span>
 <p class="hint">Select as many as apply. Answer in the box above, here, or both.</p>
